@@ -10,6 +10,7 @@
           v-for="comp in navigationComponents"
           :key="comp.id"
           :component="comp"
+          section="navigation"
         />
       </div>
     </section>
@@ -22,6 +23,7 @@
           v-for="comp in homeComponents"
           :key="comp.id"
           :component="comp"
+          section="home_page"
         />
       </div>
     </section>
@@ -34,6 +36,7 @@
           v-for="comp in footerComponents"
           :key="comp.id"
           :component="comp"
+          section="footer"
         />
       </div>
     </section>
