@@ -1,16 +1,20 @@
 <template>
   <div class="dealerdraft-cp-card__frame-container">
-    <iframe
+    <img 
       v-if="component"
-      :src="previewUrl"
-      frameborder="0"
-      class="iframe-preview"
-    ></iframe>
+      :src="screenshotUrl" 
+      :alt="component.name"
+      class="component-image"
+      @error="handleImageError"
+    />
+    <div v-if="component && imageFailed" class="fallback">
+      {{ component.name }}
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 
 const props = defineProps({
   component: Object,
@@ -20,38 +24,39 @@ const props = defineProps({
   }
 })
 
-const previewUrl = computed(() => {
-  if (!props.component) return ''
+const imageFailed = ref(false)
 
-  const parentBrand = 'ford'
-  const value = encodeURIComponent(
-    JSON.stringify([["id_" + props.component.id, 1]])
-  )
+const screenshotUrl = computed(() => `${import.meta.env.BASE_URL}component-previews/${props.component.id}.png`)
 
-  let orderNav = '[]'
-  let order = '[]'
-  let orderFooter = '[]'
-
-  if (props.section === 'navigation') {
-    orderNav = value
-  } else if (props.section === 'home_page') {
-    order = value
-  } else if (props.section === 'footer') {
-    orderFooter = value
-  }
-
-  return `http://cf.local.gosokal.com:3000/ajax/dealerdraft_preview?parent_brand=${parentBrand}&order_nav=${orderNav}&order=${order}&order_footer=${orderFooter}`
-})
+const handleImageError = (e) => {
+  e.target.style.display = 'none'
+  imageFailed.value = true
+}
 </script>
 
 <style scoped>
-/* .dealerdraft-cp-card__frame-container {
+.dealerdraft-cp-card__frame-container {
   width: 100%;
-} */
+}
 
-.iframe-preview {
-  /* width: 100%;
-  border: 0; */
-  transform: scale(0.1825);
+.component-image {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.fallback {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #f3f4f6;
+  border: 1px dashed #d1d5db;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #6b7280;
+  text-align: center;
+  padding: 8px;
 }
 </style>
