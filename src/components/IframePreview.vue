@@ -79,8 +79,9 @@ onMounted(() => {
     height: fit-content;
     border: 0;
     aspect-ratio: 16/9;
-    transform: scale(0.475);
+    transform: scale(0.35);
     transform-origin: top left;
+    pointer-events: none;
   }
 
   .loading-placeholder {

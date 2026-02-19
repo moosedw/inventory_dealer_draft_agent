@@ -27,11 +27,24 @@ export function useSequentialLoad(section) {
     }
   }
   
+  const reset = () => {
+    state.queue = []
+    state.currentIndex = 0
+  }
+  
   const isFirst = () => state.currentIndex === 0
   
   return {
     register,
     onIframeLoaded,
+    reset,
     isFirst
   }
+}
+
+export function resetAllSections() {
+  Object.values(sectionState).forEach(state => {
+    state.queue = []
+    state.currentIndex = 0
+  })
 }
