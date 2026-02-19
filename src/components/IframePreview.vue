@@ -81,7 +81,6 @@ onMounted(() => {
     aspect-ratio: 16/9;
     transform: scale(0.35);
     transform-origin: top left;
-    pointer-events: none;
   }
 
   .loading-placeholder {

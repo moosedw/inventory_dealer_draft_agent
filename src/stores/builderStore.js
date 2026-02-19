@@ -11,15 +11,11 @@ export const useBuilderStore = defineStore('builder', {
       home_page: [],
       footer: []
     },
-    selectedComponents: {
-      navigation: [],
-      home_page: [],
-      footer: []
-    }
+    selectedComponents: []
   }),
   getters: {
     currentComponents: (state) => state.components[state.currentSection] || [],
-    currentSelected: (state) => state.selectedComponents[state.currentSection] || [],
+    currentSelected: (state) => state.selectedComponents || [],
     canGoNext: (state) => {
       const idx = state.sections.indexOf(state.currentSection)
       return idx < state.sections.length - 1
@@ -42,18 +38,16 @@ export const useBuilderStore = defineStore('builder', {
       this.components[section] = list
     },
     toggleComponent(component) {
-      const list = this.selectedComponents[this.currentSection]
-      const index = list.findIndex(c => c.id === component.id)
+      const index = this.selectedComponents.findIndex(c => c.id === component.id)
 
       if (index > -1) {
-        list.splice(index, 1)
+        this.selectedComponents.splice(index, 1)
       } else {
-        list.push(component)
+        this.selectedComponents.push(component)
       }
     },
     isSelected(component) {
-      const list = this.selectedComponents[this.currentSection]
-      return list.some(c => c.id === component.id)
+      return this.selectedComponents.some(c => c.id === component.id)
     },
     switchSection(newSection) {
       resetAllSections()
@@ -72,7 +66,16 @@ export const useBuilderStore = defineStore('builder', {
       }
     },
     clearSection() {
-      this.selectedComponents[this.currentSection] = []
+      const sectionKey = this.currentSection
+      this.selectedComponents = this.selectedComponents.filter(
+        c => c.component_type !== sectionKey
+      )
+    },
+    reorderSelected(newOrder) {
+      this.selectedComponents = newOrder
+    },
+    clearAllSections() {
+      this.selectedComponents = []
     }
   }
 })

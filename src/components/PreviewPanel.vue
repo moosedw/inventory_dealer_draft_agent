@@ -4,27 +4,39 @@
       <h3 class="preview-title">Preview</h3>
       <button 
         class="clear-btn" 
-        @click="clearAllSelections"
-        :disabled="!hasSelections"
+        @click="store.clearAllSections()"
+        :disabled="!hasAnySelections"
       >
         Clear All
       </button>
     </div>
-    <div class="preview-content">
-      <div 
-        v-for="comp in allSelectedComponents" 
-        :key="comp.id + comp._section" 
-        class="preview-item"
+    
+    <div class="preview-scroll-area">
+      <draggable 
+        v-model="selectedComponents" 
+        item-key="id"
+        class="component-list"
+        handle=".drag-handle"
+        ghost-class="ghost"
       >
-        <div class="preview-item-name">{{ comp.name }}</div>
-        <div class="preview-item-frame">
-          <PreviewIframe
-            :component="comp"
-            :section="comp._section"
-          />
-        </div>
-      </div>
-      <div v-if="!hasSelections" class="preview-empty">
+        <template #item="{ element: comp }">
+          <div class="component-wrapper">
+            <div class="drag-handle" title="Drag to reorder">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+              </svg>
+            </div>
+            <div class="component-frame">
+              <PreviewIframe
+                :component="comp"
+                :section="comp.component_type"
+              />
+            </div>
+          </div>
+        </template>
+      </draggable>
+      
+      <div v-if="!hasAnySelections" class="preview-empty">
         Select components to see them here
       </div>
     </div>
@@ -34,24 +46,17 @@
 <script setup>
 import { computed } from 'vue'
 import { useBuilderStore } from '../stores/builderStore'
+import draggable from 'vuedraggable'
 import PreviewIframe from './PreviewIframe.vue'
 
 const store = useBuilderStore()
 
-const allSelectedComponents = computed(() => {
-  const nav = store.selectedComponents.navigation.map(c => ({ ...c, _section: 'navigation' }))
-  const home = store.selectedComponents.home_page.map(c => ({ ...c, _section: 'home_page' }))
-  const footer = store.selectedComponents.footer.map(c => ({ ...c, _section: 'footer' }))
-  return [...nav, ...home, ...footer]
+const selectedComponents = computed({
+  get: () => store.selectedComponents,
+  set: (val) => store.reorderSelected(val)
 })
 
-const hasSelections = computed(() => allSelectedComponents.value.length > 0)
-
-const clearAllSelections = () => {
-  store.selectedComponents.navigation = []
-  store.selectedComponents.home_page = []
-  store.selectedComponents.footer = []
-}
+const hasAnySelections = computed(() => store.selectedComponents.length > 0)
 </script>
 
 <style scoped>
@@ -61,15 +66,15 @@ const clearAllSelections = () => {
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  padding: 16px;
-  pointer-events: none;
+  overflow: hidden;
 }
 
 .preview-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .preview-title {
@@ -95,46 +100,71 @@ const clearAllSelections = () => {
   cursor: not-allowed;
 }
 
-.preview-content {
+.preview-scroll-area {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.component-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 
-.preview-item {
-  background: #f3f4f6;
-  border-radius: 4px;
-  border: 1px solid #e5e7eb;
-  overflow: hidden;
-}
-
-.preview-item-name {
-  font-size: 12px;
-  color: #374151;
-  padding: 8px;
+.component-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 0;
+  background: #f9fafb;
   border-bottom: 1px solid #e5e7eb;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 8px;
 }
 
-/* .preview-item-frame {
-  height: 100px;
+.component-wrapper:last-child {
+  border-bottom: none;
 }
 
-.preview-item-frame :deep(.dealerdraft-cp-card__frame-container) {
-  height: 100px;
+.drag-handle {
+  cursor: grab;
+  color: #9ca3af;
+  padding: 4px;
+  flex-shrink: 0;
 }
 
-.preview-item-frame :deep(.iframe-preview),
-.preview-item-frame :deep(.loading-placeholder) {
-  height: 100px;
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.drag-handle:hover {
+  color: #6b7280;
+}
+
+.component-frame {
+  flex: 1;
+  min-width: 0;
+}
+
+/* .component-frame :deep(.dealerdraft-cp-card__frame-container) {
+  width: 100%;
+  height: auto;
+}
+
+.component-frame :deep(.iframe-preview) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
 } */
 
+.ghost {
+  opacity: 0.5;
+  background: #e5e7eb;
+}
+
 .preview-empty {
-  font-size: 12px;
+  font-size: 14px;
   color: #9ca3af;
   text-align: center;
-  padding: 20px 0;
+  padding: 40px 0;
 }
 </style>

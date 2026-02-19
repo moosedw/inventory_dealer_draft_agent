@@ -8,7 +8,7 @@
 
     <IframePreview
       :component="component"
-      :section="store.currentSection"
+      :section="component.component_type"
     />
   </div>
 </template>

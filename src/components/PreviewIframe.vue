@@ -45,7 +45,13 @@ const previewUrl = computed(() => {
 </script>
 
 <style scoped>
+/* .dealerdraft-cp-card__frame-container {
+  width: 100%;
+} */
+
 .iframe-preview {
-  transform: scale(0.22);
+  /* width: 100%;
+  border: 0; */
+  transform: scale(0.1825);
 }
 </style>
